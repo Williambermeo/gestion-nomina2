@@ -2,7 +2,9 @@ package com.estebanleyton.gestionnomina.controller;
 
 import com.estebanleyton.gestionnomina.model.Empleado;
 import com.estebanleyton.gestionnomina.service.EmpleadoService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,23 +47,27 @@ public class EmpleadoController {
     /**
      * Crear un nuevo empleado.
      *
-     * @param empleado Datos del empleado a crear.
-     * @return Empleado creado.
+     * @param empleado Datos del empleado a crear (validado automáticamente).
+     * @return Empleado creado con código 201.
      */
     @PostMapping
-    public Empleado crearEmpleado(@RequestBody Empleado empleado) {
-        return empleadoService.guardarEmpleado(empleado);
+    public ResponseEntity<Empleado> crearEmpleado(@Valid @RequestBody Empleado empleado) {
+        Empleado nuevoEmpleado = empleadoService.guardarEmpleado(empleado);
+        return new ResponseEntity<>(nuevoEmpleado, HttpStatus.CREATED);
     }
 
     /**
      * Actualizar un empleado existente.
      *
-     * @param id ID del empleado a actualizar.
-     * @param empleado Datos actualizados del empleado.
+     * @param id       ID del empleado a actualizar.
+     * @param empleado Datos actualizados del empleado (validado automáticamente).
      * @return Empleado actualizado o 404 si no existe.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<Empleado> actualizarEmpleado(@PathVariable Long id, @RequestBody Empleado empleado) {
+    public ResponseEntity<Empleado> actualizarEmpleado(
+            @PathVariable Long id,
+            @Valid @RequestBody Empleado empleado) {
+
         Optional<Empleado> empleadoExistente = empleadoService.buscarEmpleadoPorId(id);
         if (empleadoExistente.isEmpty()) {
             return ResponseEntity.notFound().build();
